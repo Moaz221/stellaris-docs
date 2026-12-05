@@ -59,7 +59,10 @@ $('#search').addEventListener('input',e=>{
 document.addEventListener('click',e=>{if(!e.target.closest('#results,#search'))$('#results').hidden=true;if(e.target.closest('#results a')){$('#search').value=''}});
 $('#lang').onclick=()=>{lang=lang==='ar'?'en':'ar';localStorage.dl=lang;render()};
 $('#theme').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.dt=theme;render()};
-$('#menuBtn').onclick=()=>{const sb=$('#sidebar');sb.classList.toggle('open');document.body.classList.toggle('menu-open',sb.classList.contains('open'));};
+function fitMenu(){const sb=$('#sidebar');if(!sb)return;const h=Math.max(200,(window.visualViewport?window.visualViewport.height:window.innerHeight)-56);sb.style.height=h+'px';sb.style.maxHeight=h+'px';}
+$('#menuBtn').onclick=()=>{const sb=$('#sidebar');sb.classList.toggle('open');const open=sb.classList.contains('open');document.body.classList.toggle('menu-open',open);if(open)fitMenu();};
+window.addEventListener('resize',fitMenu);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',fitMenu);
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 render();
 })();
