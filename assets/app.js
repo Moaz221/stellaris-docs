@@ -59,7 +59,7 @@ $('#search').addEventListener('input',e=>{
 document.addEventListener('click',e=>{if(!e.target.closest('#results,#search'))$('#results').hidden=true;if(e.target.closest('#results a')){$('#search').value=''}});
 $('#lang').onclick=()=>{lang=lang==='ar'?'en':'ar';localStorage.dl=lang;render()};
 $('#theme').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.dt=theme;render()};
-$('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');
+$('#menuBtn').onclick=()=>{const sb=$('#sidebar');sb.classList.toggle('open');document.body.classList.toggle('menu-open',sb.classList.contains('open'));};
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 render();
 })();
