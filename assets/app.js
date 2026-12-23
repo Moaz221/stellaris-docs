@@ -286,14 +286,14 @@ let INDEX=null;
 function snippet(entry,q){
   const toks=norm(q).split(' ').filter(Boolean);
   for(const part of entry.parts){
-    const raw=rawOf(part);const nr=norm(raw);
-    if(!raw)continue;
-    for(const tk of toks){const i=nr.indexOf(tk);if(i>=0){
-      const words=nr.slice(Math.max(0,i-40),i+90);
-      const cut=words.split(' ');
-      cut.shift();cut.pop();
-      return cut.join(' ');
-    }}
+    const raw=rawOf(part);if(!raw)continue;
+    const words=raw.split(/\s+/);
+    for(let i=0;i<words.length;i++){
+      const nw=norm(words[i]);
+      if(toks.some(tk=>nw.indexOf(tk)>=0)){
+        return words.slice(Math.max(0,i-8),i+16).join(' ');
+      }
+    }
   }
   return rawOf(entry.parts[0]||{}).slice(0,110);
 }
@@ -316,7 +316,7 @@ function runSearch(q){
   hits.sort((a,b)=>b[0]-a[0]);
   const top=hits.slice(0,14);
   resultsEl.innerHTML=top.length?top.map(([sc,e])=>
-    '<a href="#/'+e.id+'" data-page="'+e.id+'" data-s="'+e.si+'">'+esc(e.pt+(e.si===-1?'':' · '+e.h))+
+    '<a href="#/'+e.id+'" data-page="'+e.id+'" data-s="'+e.si+'">'+esc(e.si===-1||e.h===e.pt?e.pt:e.pt+' · '+e.h)+
     '<small>'+esc(snippet(e,q))+'</small></a>').join('')
     :'<a class="none">'+esc(C.ui.none[lang])+'</a>';
   resultsEl.hidden=false;
