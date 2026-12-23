@@ -172,7 +172,7 @@ function Hero(page){
     +'<h1 class="hero-title">'+esc(t(h.title))+'</h1>'
     +'<p class="hero-lead">'+esc(t(h.lead||page.lead))+'</p>'
     +'<div class="hero-cta">'
-      +'<a class="btn btn-primary" href="#/getting-started">'+esc(t(h.cta1))+'</a>'
+      +'<a class="btn btn-primary" href="#/start-here">'+esc(t(h.cta1))+'</a>'
       +'<button class="btn btn-ghost" type="button" data-goto="watch"><span class="play-tri"></span>'+esc(t(h.cta2))+'</button>'
     +'</div>'
     +'<ul class="hero-chips">'+(h.chips||[]).map(c=>'<li>'+esc(t(c))+'</li>').join('')+'</ul>';
@@ -313,9 +313,14 @@ function snippet(entry,q){
   }
   return rawOf(entry.parts[0]||{}).slice(0,110);
 }
-function score(entry,toks,phrase){
-  let n=0;for(const tk of toks){if(entry.ar.includes(tk)||entry.en.includes(tk))n++;}
-  if(n<toks.length)return -1;
+const SYN={'دوا':['دواء','ادويه'],'دواء':['دوا','ادويه'],'ادويه':['دواء','دوا'],
+ 'اشعه':['تحليل','صوره'],'تحليل':['اشعه'],'مواعيد':['موعد','ميعاد'],'موعد':['مواعيد','ميعاد'],
+ 'ميعاد':['موعد','مواعيد'],'دكتور':['طبيب'],'طبيب':['دكتور'],'سجلات':['سجل'],'سجل':['سجلات'],
+ 'مخاطر':['خطر'],'خطر':['مخاطر'],'تقييم':['مخاطر'],'صوره':['اشعه'],'ادويه':['دواء']};
+function expand(toks){return toks.map(function(tk){return [tk].concat(SYN[tk]||[])});}
+function score(entry,grps,phrase){
+  let n=0;for(const g of grps){if(g.some(function(tk){return entry.ar.includes(tk)||entry.en.includes(tk)}))n++;}
+  if(n<grps.length)return -1;
   let sc=n*10;
   if(phrase&&(entry.ar.includes(phrase)||entry.en.includes(phrase)))sc+=25;
   if(entry.si===-1)sc+=3;
@@ -345,7 +350,8 @@ function runSearch(q){
   if(!INDEX)INDEX=buildIndex();
   const toks=norm(q).split(' ').filter(Boolean),phrase=norm(q);
   const hits=[];
-  INDEX.forEach(e=>{const sc=score(e,toks,phrase);if(sc>=0)hits.push([sc,e])});
+  const grps=expand(toks);
+  INDEX.forEach(e=>{const sc=score(e,grps,phrase);if(sc>=0)hits.push([sc,e])});
   hits.sort((a,b)=>b[0]-a[0]);
   const top=hits.slice(0,24);
   ovResults.innerHTML=top.length?top.map(([sc,e])=>
