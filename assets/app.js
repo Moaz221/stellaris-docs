@@ -3,6 +3,7 @@ const C=window.DOCS;
 const qs=new URLSearchParams(location.search);
 let lang=qs.get('lang')||localStorage.dl||((navigator.language||'').startsWith('ar')?'ar':'en');
 let theme=localStorage.dt||'dark';
+const expanded=new Set();
 const $=s=>document.querySelector(s);
 const t=o=>typeof o==='string'?o:(o&&(o[lang]||o.en))||'';
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -206,10 +207,24 @@ function render(){
   $('#search').placeholder=C.ui.search[lang];
   const id=(location.hash.replace('#/','')||'home');
   const page=C.pages.find(p=>p.id===id)||C.pages[0];
-  let h='',g='';
-  C.pages.forEach(p=>{if(p.group!==g){g=p.group;h+='<h4>'+esc(t(C.groups[g]))+'</h4>'}
-    h+='<a href="#/'+p.id+'" class="'+(p.id===page.id?'on':'')+'">'+esc(t(p.title))+'</a>'});
+  const order=[];C.pages.forEach(p=>{if(order.indexOf(p.group)<0)order.push(p.group)});
+  expanded.add(page.group);
+  let h='';
+  order.forEach(g=>{
+    const open=expanded.has(g);
+    h+='<div class="sgroup'+(open?' open':'')+'"><button type="button" class="sgroup-h" data-g="'+esc(g)+'" aria-expanded="'+open+'">'
+      +esc(t(C.groups[g]))+'<i>'+(open?'\u2212':'+')+'</i></button><div class="sgroup-list">'
+      +C.pages.filter(p=>p.group===g).map(p=>'<a href="#/'+p.id+'" class="'+(p.id===page.id?'on':'')+'">'+esc(t(p.title))+'</a>').join('')
+      +'</div></div>';
+  });
   $('#sidebar').innerHTML=h;
+  document.querySelectorAll('#sidebar .sgroup-h').forEach(b=>b.onclick=()=>{
+    const g=b.dataset.g;
+    if(expanded.has(g))expanded.delete(g);else expanded.add(g);
+    b.parentElement.classList.toggle('open',expanded.has(g));
+    b.setAttribute('aria-expanded',expanded.has(g)?'true':'false');
+    b.querySelector('i').textContent=expanded.has(g)?'\u2212':'+';
+  });
   const el=$('#content');el.innerHTML='';
   const toc=[];
   if(page.id==='home'){
@@ -239,7 +254,8 @@ function render(){
   // reveal animations
   if(io)io.disconnect();
   const kids=[...el.children].filter(n=>n.tagName!=='SECTION'||!n.classList.contains('hero'));
-  kids.forEach(n=>n.classList.add('reveal'));
+  kids.forEach((n,i)=>{n.classList.add('reveal');n.style.transitionDelay=Math.min(i*40,240)+'ms'});
+  el.classList.remove('page-in');void el.offsetWidth;el.classList.add('page-in');
   if('IntersectionObserver' in window && !reduceMotion){
     io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -4% 0px',threshold:.02});
     kids.forEach(n=>io.observe(n));
@@ -297,38 +313,45 @@ function snippet(entry,q){
   }
   return rawOf(entry.parts[0]||{}).slice(0,110);
 }
-const resultsEl=$('#results');
-function score(entry,toks,phrase){
-  let n=0;for(const tk of toks){if(entry.ar.includes(tk)||entry.en.includes(tk))n++;}
-  if(n<toks.length)return -1;
-  let sc=n*10;
-  if(phrase&&(entry.ar.includes(phrase)||entry.en.includes(phrase)))sc+=25;
-  if(entry.si===-1)sc+=3;
-  if(entry.h&&phrase&&norm(entry.h).includes(phrase))sc+=20;
-  return sc;
+/* ---------- search overlay ---------- */
+const ov=document.createElement('div');
+ov.id='searchOverlay';ov.className='soverlay';ov.hidden=true;
+ov.innerHTML='<div class="soverlay-inner" role="dialog" aria-modal="true">'
+ +'<div class="soverlay-head"><input id="soverlayInput" type="search" autocomplete="off" spellcheck="false">'
+ +'<button type="button" class="soverlay-x" aria-label="Close">&#10005;</button></div>'
+ +'<div id="soverlayResults" class="soverlay-results"></div>'
+ +'<div class="soverlay-foot"><span>&#8593; &#8595;</span><span>Enter</span><span>Esc</span></div></div>';
+document.body.appendChild(ov);
+const ovInput=ov.querySelector('#soverlayInput');
+const ovResults=ov.querySelector('#soverlayResults');
+function openSearch(){
+  ov.hidden=false;document.body.classList.add('search-open');
+  ovInput.placeholder=C.ui.search[lang];
+  ovInput.value='';ovResults.innerHTML='';ovResults.dataset.empty='1';
+  setTimeout(()=>{try{ovInput.focus()}catch(e){}},30);
 }
+function closeSearch(){ov.hidden=true;document.body.classList.remove('search-open')}
 function runSearch(q){
-  if(!q){resultsEl.hidden=true;return}
+  if(!q){ovResults.innerHTML='';return}
   if(!INDEX)INDEX=buildIndex();
   const toks=norm(q).split(' ').filter(Boolean),phrase=norm(q);
   const hits=[];
   INDEX.forEach(e=>{const sc=score(e,toks,phrase);if(sc>=0)hits.push([sc,e])});
   hits.sort((a,b)=>b[0]-a[0]);
-  const top=hits.slice(0,14);
-  resultsEl.innerHTML=top.length?top.map(([sc,e])=>
-    '<a href="#/'+e.id+'" data-page="'+e.id+'" data-s="'+e.si+'">'+esc(e.si===-1||e.h===e.pt?e.pt:e.pt+' · '+e.h)+
-    '<small>'+esc(snippet(e,q))+'</small></a>').join('')
-    :'<a class="none">'+esc(C.ui.none[lang])+'</a>';
-  resultsEl.hidden=false;
+  const top=hits.slice(0,24);
+  ovResults.innerHTML=top.length?top.map(([sc,e])=>
+    '<a href="#/'+e.id+'" data-page="'+e.id+'" data-s="'+e.si+'"><b>'+esc(e.si===-1||e.h===e.pt?e.pt:e.pt+' · '+e.h)+'</b>'
+    +'<small>'+esc(snippet(e,q))+'</small></a>').join('')
+    :'<p class="soverlay-none">'+esc(C.ui.none[lang])+'</p>';
 }
 let searchTimer=null;
-$('#search').addEventListener('input',e=>{
-  const q=e.target.value.trim();
+ovInput.addEventListener('input',e=>{
   clearTimeout(searchTimer);
-  searchTimer=setTimeout(()=>runSearch(q),90);
+  const q=e.target.value.trim();
+  searchTimer=setTimeout(()=>runSearch(q),80);
 });
-$('#search').addEventListener('keydown',e=>{
-  const links=[...resultsEl.querySelectorAll('a[data-page]')];
+ovInput.addEventListener('keydown',e=>{
+  const links=[...ovResults.querySelectorAll('a[data-page]')];
   if(!links.length)return;
   let i=links.findIndex(a=>a.classList.contains('on'));
   if(e.key==='ArrowDown'){e.preventDefault();i=Math.min(links.length-1,i+1)}
@@ -339,12 +362,13 @@ $('#search').addEventListener('keydown',e=>{
   links[i].classList.add('on');
   links[i].scrollIntoView({block:'nearest'});
 });
-document.addEventListener('click',e=>{
-  const a=e.target.closest('#results a[data-page]');
+ov.addEventListener('click',e=>{
+  if(e.target===ov||e.target.closest('.soverlay-x')){closeSearch();return}
+  const a=e.target.closest('a[data-page]');
   if(a){
     e.preventDefault();
     const pg=a.dataset.page,si=Number(a.dataset.s);
-    resultsEl.hidden=true;$('#search').value='';
+    closeSearch();
     const go=()=>{
       if(si<0)return;
       const el=document.getElementById('s'+si);
@@ -355,11 +379,21 @@ document.addEventListener('click',e=>{
     };
     if((location.hash.replace('#/','')||'home')===pg){go()}
     else{location.hash='#/'+pg;setTimeout(go,80)}
+  }
+});
+const headSearch=$('#search');
+headSearch.readOnly=true;
+headSearch.addEventListener('focus',()=>{headSearch.blur();openSearch()});
+headSearch.addEventListener('click',openSearch);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(!ov.hidden){closeSearch();return}
+    $('#sidebar').classList.remove('open');document.body.classList.remove('menu-open');
     return;
   }
-  if(!e.target.closest('#results,#search'))resultsEl.hidden=true;
+  const typing=e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA');
+  if(!typing&&(e.key==='/'||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'))){e.preventDefault();openSearch()}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){resultsEl.hidden=true;$('#sidebar').classList.remove('open');document.body.classList.remove('menu-open')}});
 $('#lang').addEventListener('click',()=>{INDEX=null});
 
 /* ---------- controls ---------- */
