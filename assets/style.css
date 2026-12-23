@@ -327,3 +327,109 @@ body.menu-open{overflow:hidden}
 /* section highlight when arriving from search */
 @keyframes flashIn{0%{box-shadow:0 0 0 0 rgba(45,226,196,.55)}100%{box-shadow:0 0 0 14px rgba(45,226,196,0)}}
 h2.flash{animation:flashIn 1.1s ease-out 2;border-radius:10px}
+
+/* ============================================================
+   IDENTITY v2 — ink grid, numbered sections, gradient frames
+   ============================================================ */
+:root{
+  --ink:#05080f;
+  --hair:rgba(150,190,235,.14);
+  --gold:#ffce6b;
+  --gold-deep:#e8a53a;
+  --r-lg:26px;
+  --maxw:1240px;
+}
+body{
+  background:
+    radial-gradient(1200px 700px at 85% -10%,rgba(45,226,196,.10),transparent 60%),
+    radial-gradient(900px 600px at 0% 10%,rgba(139,108,255,.10),transparent 62%),
+    var(--bg);
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(var(--hair) 1px,transparent 1px),linear-gradient(90deg,var(--hair) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 78%);
+}
+[data-theme=light] body::before{opacity:.35}
+
+/* top bar: thinner, glassier */
+.top{background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--hair)}
+.brand-name{font-weight:850;letter-spacing:.16em}
+.pill,.icon{border-radius:12px}
+
+/* headings: bigger, tighter, numbered */
+.content h1{font-size:clamp(30px,7.4vw,48px);letter-spacing:-.035em;margin:6px 0 12px}
+.content h2{
+  font-size:clamp(22px,5vw,31px);letter-spacing:-.025em;margin:46px 0 14px;
+  border-bottom:0;padding-bottom:0;display:flex;align-items:center;gap:12px;
+}
+.content h2::before{
+  content:"";flex:none;width:26px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--gold),var(--pri));box-shadow:0 0 18px rgba(255,206,107,.45);
+}
+.content h2::after{display:none}
+.lead{font-size:clamp(17px,3.8vw,21px);color:var(--text-2);line-height:1.6}
+.content p{line-height:1.8}
+
+/* hero: taller, layered, gold kicker */
+.hero{border-radius:30px;padding:34px 22px 36px;border-color:rgba(150,190,235,.22)}
+.hero-title{font-size:clamp(32px,9vw,60px);letter-spacing:-.035em;line-height:1.08;
+  background:linear-gradient(104deg,#fff 6%,var(--pri) 58%,var(--gold) 96%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme=light] .hero-title{background:linear-gradient(104deg,#08131f 6%,var(--pri-deep) 58%,var(--gold-deep) 96%);-webkit-background-clip:text;background-clip:text}
+.kicker{color:var(--gold);letter-spacing:.14em}
+.kicker::before{background:linear-gradient(90deg,var(--gold),transparent)}
+.hero-chips li{border-color:rgba(150,190,235,.20);background:rgba(255,255,255,.04);backdrop-filter:blur(6px)}
+
+/* cards: gradient hairline frame + lift */
+.grid{gap:14px}
+.card,.grid a.card{
+  border:1px solid transparent;border-radius:18px;
+  background:
+    linear-gradient(var(--panel-solid),var(--panel-solid)) padding-box,
+    linear-gradient(150deg,rgba(45,226,196,.55),rgba(139,108,255,.35) 45%,rgba(150,190,235,.12)) border-box;
+  box-shadow:0 18px 44px -30px rgba(0,0,0,.95);
+}
+.grid a.card:hover{
+  border-color:transparent;
+  background:
+    linear-gradient(var(--panel-2),var(--panel-2)) padding-box,
+    linear-gradient(150deg,var(--pri),var(--gold)) border-box;
+  box-shadow:0 22px 54px -28px rgba(45,226,196,.55);
+  transform:translateY(-4px);
+}
+.grid a.card b{font-size:17px;letter-spacing:-.01em}
+
+/* notes: quieter, gold rail */
+.note{border-radius:14px;border-inline-start-width:3px;background:linear-gradient(180deg,rgba(255,206,107,.09),transparent)}
+
+/* gallery: framed cards with hover zoom */
+.gallery{gap:12px}
+.gallery figure{border-radius:16px;padding:8px;background:var(--panel);border:1px solid var(--hair)}
+.gallery a{border-radius:12px}
+.gallery img{transition:transform .35s ease}
+.gallery figure:hover img{transform:scale(1.03)}
+
+/* phone frames: brighter bezel, deeper shadow */
+.phone-frame{border-color:#22304c;box-shadow:0 30px 70px -40px rgba(45,226,196,.5),var(--shadow)}
+.play-btn{box-shadow:0 12px 34px -10px rgba(45,226,196,.8)}
+
+/* sidebar: quieter groups, pill active */
+.sidebar h4{color:var(--gold);opacity:.85;letter-spacing:.16em}
+.sidebar a{border-radius:12px}
+.sidebar a.on{background:linear-gradient(90deg,rgba(45,226,196,.18),rgba(255,206,107,.10));box-shadow:inset 2px 0 0 var(--gold)}
+
+/* buttons */
+.btn{border-radius:16px}
+.btn-primary{background:linear-gradient(135deg,var(--pri),#7ff7e4 55%,#d8fff8);box-shadow:0 16px 40px -16px rgba(45,226,196,.85)}
+.btn-ghost:hover{border-color:var(--gold);box-shadow:0 0 30px rgba(255,206,107,.28)}
+
+@media (min-width:900px){
+  .content h2{margin-top:56px}
+  .hero{padding:46px 40px 48px}
+}
+@media (prefers-reduced-motion:reduce){
+  .gallery img,.grid a.card{transition:none}
+}
