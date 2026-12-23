@@ -20,7 +20,7 @@ function Shot(page,shot){
   const frame=document.createElement('div');frame.className='shot-frame';
   frame.innerHTML='<span>'+esc(C.ui.placeholder[lang])+'<br><b>'+esc(t(shot.caption||page.title))+'</b></span>';
   const src='assets/shots/'+shot.id+'.jpg';
-  const img=new Image();img.alt=t(shot.caption||page.title);img.loading='lazy';
+  const img=new Image();img.alt=t(shot.caption||page.title);
   img.onload=()=>{frame.innerHTML='';frame.appendChild(img);(shot.marks||[]).forEach(m=>{if(m.x==null)return;const d=document.createElement('span');d.className='mark';d.style.left=m.x+'%';d.style.top=m.y+'%';d.textContent=m.n;frame.appendChild(d)})};
   img.src=src;
   const ol=document.createElement('ol');ol.className='shot-list';
