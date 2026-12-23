@@ -326,7 +326,7 @@ function score(entry,toks,phrase){
 const ov=document.createElement('div');
 ov.id='searchOverlay';ov.className='soverlay';ov.hidden=true;
 ov.innerHTML='<div class="soverlay-inner" role="dialog" aria-modal="true">'
- +'<div class="soverlay-head"><input id="soverlayInput" type="search" autocomplete="off" spellcheck="false">'
+ +'<div class="soverlay-head"><input id="soverlayInput" type="text" inputmode="search" autocomplete="off" spellcheck="false">'
  +'<button type="button" class="soverlay-x" aria-label="Close">&#10005;</button></div>'
  +'<div id="soverlayResults" class="soverlay-results"></div>'
  +'<div class="soverlay-foot"><span>&#8593; &#8595;</span><span>Enter</span><span>Esc</span></div></div>';
