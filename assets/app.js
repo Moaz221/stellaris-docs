@@ -313,6 +313,15 @@ function snippet(entry,q){
   }
   return rawOf(entry.parts[0]||{}).slice(0,110);
 }
+function score(entry,toks,phrase){
+  let n=0;for(const tk of toks){if(entry.ar.includes(tk)||entry.en.includes(tk))n++;}
+  if(n<toks.length)return -1;
+  let sc=n*10;
+  if(phrase&&(entry.ar.includes(phrase)||entry.en.includes(phrase)))sc+=25;
+  if(entry.si===-1)sc+=3;
+  if(entry.h&&phrase&&norm(entry.h).includes(phrase))sc+=20;
+  return sc;
+}
 /* ---------- search overlay ---------- */
 const ov=document.createElement('div');
 ov.id='searchOverlay';ov.className='soverlay';ov.hidden=true;
