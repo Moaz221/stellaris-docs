@@ -18,6 +18,21 @@ function Shot(page,shot){
   (shot.marks||[]).forEach(m=>{const li=document.createElement('li');li.innerHTML='<span class="n">'+m.n+'</span><span>'+t(m)+'</span>';ol.appendChild(li)});
   f.append(frame,ol);return f;
 }
+// screenshot gallery: [{src, caption:{en,ar}, text?}]
+function Gallery(list){
+  const g=document.createElement('div');g.className='gallery';
+  list.forEach((it,i)=>{
+    const fig=document.createElement('figure');
+    const a=document.createElement('a');a.href=it.src;a.target='_blank';a.rel='noopener';
+    const im=document.createElement('img');im.src=it.src;im.loading='lazy';im.decoding='async';im.alt=t(it.caption);
+    a.appendChild(im);fig.appendChild(a);
+    const cap=document.createElement('figcaption');
+    const b=document.createElement('b');b.textContent=(i+1)+'. '+t(it.caption);cap.appendChild(b);
+    if(it.text){const sp=document.createElement('span');sp.textContent=t(it.text);cap.appendChild(sp)}
+    fig.appendChild(cap);g.appendChild(fig);
+  });
+  return g;
+}
 function render(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
   document.documentElement.dataset.theme=theme;
@@ -42,6 +57,7 @@ function render(){
     if(s.steps){const u=document.createElement('ol');s.steps.forEach(x=>{const li=document.createElement('li');li.textContent=t(x);u.appendChild(li)});el.appendChild(u)}
     if(s.note){const e=document.createElement('div');e.className='note';e.textContent=t(s.note);el.appendChild(e)}
     if(s.shot){el.appendChild(Shot(page,s.shot))}
+    if(s.gallery){el.appendChild(Gallery(s.gallery))}
     if(s.cards){const d=document.createElement('div');d.className='grid';s.cards.forEach(c=>{const a=document.createElement('a');a.className='card';a.href='#/'+c.to;a.innerHTML='<b>'+esc(t(c.title))+'</b><br><small>'+esc(t(c.text))+'</small>';d.appendChild(a)});el.appendChild(d)}
   });
   $('#toc').innerHTML=toc.length?'<b>'+esc(C.ui.onpage[lang])+'</b>'+toc.map(x=>'<a href="#'+'/'+page.id+'" data-s="'+x[0]+'">'+esc(x[1])+'</a>').join(''):'';
